@@ -990,6 +990,12 @@
       <input class="field" id="newConductor" value="Arjun K T M">
       <label class="form-label" for="newDescription">Description</label>
       <textarea class="field" id="newDescription" rows="3" placeholder="What the webinar covers — shown to registrants"></textarea>
+      <div id="toolsField">
+        <label class="form-label">Tools for this webinar <small style="font-weight:400;color:var(--ink-soft)">(optional)</small></label>
+        <label style="display:flex;gap:10px;align-items:center;margin:4px 0;font-size:.95rem"><input type="checkbox" id="toolFire"><span>FIRE Number calculator</span></label>
+        <label style="display:flex;gap:10px;align-items:center;margin:4px 0;font-size:.95rem;opacity:.55"><input type="checkbox" id="toolGift" disabled><span>GIFT City Return Calculator (coming soon)</span></label>
+        <p style="font-size:.8rem;color:var(--ink-soft);margin:4px 0 0">A ticked tool gets its own QR and link inside this webinar. People who use it but are not registered show in a separate list.</p>
+      </div>
       <div id="meetingLinkField">
         <label class="form-label" for="newMeetingLink" id="meetingLinkLabel">Meeting link</label>
         <input class="field" id="newMeetingLink" type="url" placeholder="https://zoom.us/j/…   (empty = automatic Google Meet)">
@@ -1029,7 +1035,7 @@
 <script src="config.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
-  const APP_VERSION = '6.10';
+  const APP_VERSION = '6.14';
   const TZ = 'Asia/Kolkata';
   const PAGE_SIZE = 80;                       // participants drawn at once; "Show more" adds the next batch
   const PREFETCH_BUDGET = 4000;               // background-download at most this many participants (upcoming + most recent webinars first);
@@ -1759,7 +1765,7 @@
     const head = 'Dear ' + (a.name || 'Participant') + ',\n\n', topic = '*' + String(ev.topic).replace(/\*/g, '') + '*', sign = '\n\nRegards\n' + ORGANISER_NAME;
     return kind === 'thx'
       ? head + 'Thank you for joining the webinar on ' + topic + '. We hope it was useful.\n\n' + (pdfInfo[ev.id] ? 'Here is the one-page summary of what we covered, with the next step:\n' + pdfInfo[ev.id].url + '\n\n' : '') + 'We would value your feedback \u2014 it takes a minute:\n' + feedbackUrl(ev, a) + '\n\nIf you would like to discuss how this applies to your own plans, just reply here and we will arrange a convenient time.' + sign
-      : head + 'Missed the webinar? We understand that you were busy. Feel free to connect with me.\n\nAny upcoming webinars will be shared with you so that you can participate.\n\nThanks for showing interest.' + sign;
+      : head + 'We missed you at the webinar on ' + topic + ', but we understand that you were busy.\n\n' + (pdfInfo[ev.id] ? 'For your kind reference, here is the one-page summary of the topics we discussed:\n' + pdfInfo[ev.id].url + '\n\n' : '') + 'Feel free to connect with us at any time.\n\nAny upcoming webinars will be shared with you so that you can participate.\n\nThanks for showing interest.' + sign;
   }
   /** "neha rao" / "NEHA RAO" / "Neha Rao" → "Neha": the first name, the way a person would type it. A mixed-case word (McDonald) is left as it is. */
   function chatName(a){
@@ -2693,7 +2699,7 @@
   function grpDefaults(k, hasPdf, hasPic){
     const sign = '\n\nRegards\n' + ORGANISER_NAME;
     if (k === 'Y') return { subject: 'Thank you for attending: {topic}', message: 'Dear {name},\n\nThank you for joining the webinar on {topic}. We hope it was useful.\n\n' + (hasPdf ? 'Here is the one-page summary of what we covered, with the next step:\n{pdf}\n\n' : hasPic ? 'Here is a one-page summary of what we covered, shown below.\n\n' : '') + 'We would value your feedback \u2014 it takes a minute:\n{feedback}\n\nIf you would like to discuss how this applies to your own plans, just reply to this email and we will arrange a convenient time.' + sign };
-    if (k === 'N') return { subject: 'Missed the webinar? {topic}', message: 'Dear {name},\n\nMissed the webinar? We understand that you were busy. Feel free to connect with me.\n\nAny upcoming webinars will be shared with you so that you can participate.\n\nThanks for showing interest.' + sign };
+    if (k === 'N') return { subject: 'Missed the webinar? {topic}', message: 'Dear {name},\n\nWe missed you at the webinar on {topic}, but we understand that you were busy.\n\n' + (hasPdf ? 'For your kind reference, here is the one-page summary of the topics we discussed:\n{pdf}\n\n' : hasPic ? 'For your kind reference, a one-page summary of the topics we discussed is shown below.\n\n' : '') + 'Feel free to connect with us at any time.\n\nAny upcoming webinars will be shared with you so that you can participate.\n\nThanks for showing interest.' + sign };
     return { subject: '{topic}', message: 'Dear {name},\n\n' + sign };
   }
   let grpEvId = null, grpDirty = false;
@@ -2970,7 +2976,7 @@
     if (!ev) return;
     qrEvent = ev; qrKind = kind === 'fire' ? 'fire' : 'interest';
     $('qrTitle').textContent = qrKind === 'fire' ? 'QR for the FIRE number page' : 'QR for the thank-you slide';
-    if (qrKind === 'fire') $('qrIntro').textContent = 'Share this QR or link with your retirement-planning attendees. They enter a few details and see their FIRE number and FIRE age at once. Each person then shows on their own row here (matched by mobile or email), and anyone not on the registration list appears in the FIRE card, ready for you to push to the CRM.';
+    if (qrKind === 'fire') $('qrIntro').textContent = 'Share this QR or link with your retirement-planning attendees. They enter a few details and see their FIRE number and the age they can reach Hybrid FIRE at once. Each person then shows on their own row here (matched by mobile or email), and anyone not on the registration list appears in the FIRE card, ready for you to push to the CRM.';
     else $('qrIntro').textContent = 'Put this on your thank-you slide. People scan it and tap \u201cYes, I am interested in ' + ev.topic + '\u201d, give their name and mobile number, and they land in your CRM as a lead \u2014 and you get an email at once with their number to call.';
     const saved = lsGet('wm_qr_country'); if (saved) $('qrCountry').value = saved;
     refreshQr();
@@ -3445,18 +3451,22 @@
   }
   const normNm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9\u00c0-\uffff\s]/g, ' ').replace(/\s+/g, ' ').trim();
   function fireFor(a, evId){
+    const e0 = findEvent(evId); if (e0 && !hasFire(e0)) return null;
     const ix = fireIdx(evId); if (!ix) return null;
     return ix.m[last10(a.mobile)] || ix.e[String(a.email || '').trim().toLowerCase()] || ix.n[normNm(a.name)] || null;
   }
   function fireChip(fe, ev){
     const b = document.createElement('button'); b.type = 'button'; b.className = 'fire-chip' + (fe.callMe ? ' call' : '');
-    b.textContent = fe.fireNo ? 'FIRE ' + rupees(fe.fireNo).replace('Rs. ', 'Rs.') + ' · ' + fe.ready + '% on track' + (fe.callMe ? ' · wants a call' : '') : 'FIRE details saved';
+    b.textContent = fe.fireNo ? 'FIRE ' + rupees(fe.fireNo).replace('Rs. ', 'Rs.') + (fe.fireAge ? ' · Hybrid at ' + fe.fireAge : '') + (fe.callMe ? ' · wants a call' : '') : 'FIRE details saved';
     b.setAttribute('aria-label', 'FIRE calculator result for ' + (fe.name || 'this person'));
     b.addEventListener('click', (e) => { e.stopPropagation(); openFire(fe, ev); });
     return b;
   }
+  /** Tools switched on for a webinar. An older webinar (no setting saved) keeps FIRE on, as before. */
+  const hasFire = (ev) => !ev || !Array.isArray(ev.features) || ev.features.indexOf('fire') >= 0;
+  const toolList = () => $('toolFire').checked ? ['fire'] : [];
   async function loadFire(ev, force){
-    if (!ev) return;
+    if (!ev || !hasFire(ev)) return;
     if (!force && fireAt[ev.id] && Date.now() - fireAt[ev.id] < 60000) return;
     fireAt[ev.id] = Date.now();
     try {
@@ -3469,7 +3479,7 @@
   }
   function renderFireCard(ev){
     const box = $('fireCard'), all = (ev && fireMap[ev.id]) || [];
-    if (!ev || !all.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    if (!ev || !hasFire(ev) || !all.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
     const cached = loadAtt(ev.id), reg = cached ? cached.attendees : [];
     const regM = {}, regE = {};
     reg.forEach(a => { const k = last10(a.mobile), em = String(a.email || '').trim().toLowerCase(); if (k) regM[k] = 1; if (em) regE[em] = 1; });
@@ -3506,6 +3516,18 @@
         cb.addEventListener('click', (e) => { e.preventDefault(); if (f.crm && !crmOne[key]) { toast((f.name || 'This person') + ' is already in your CRM'); return; } pushOneToCrm(ev, f, cb, key); });
         act.appendChild(cb);
       }
+      {                                                                                                // every name can be deleted
+        const db = fnEl('button', 'ghost-btn small fire-del', 'Delete'); db.type = 'button'; db.style.cssText = 'color:var(--red);margin-left:6px;';
+        db.setAttribute('aria-label', 'Delete ' + (f.name || 'this entry'));
+        db.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          if (!confirm('Delete the FIRE entry of \u201c' + (f.name || f.mobile || 'this person') + '\u201d?\n\nThis removes their row from the FIRE tab' + (onList(f) ? ' and clears the FIRE Number on their registration row' : '') + '. A lead already added to your CRM stays there.')) return;
+          db.disabled = true;
+          try { const d = await apiPost({ action: 'fireDelete', id: ev.id, fireRow: f.row, name: f.name || '' }); if (d.error) throw new Error(d.error); await loadFire(ev, true); toast('Entry deleted'); }
+          catch (er) { db.disabled = false; toast(er.message || 'Could not delete. Nothing was changed.'); }
+        });
+        act.appendChild(db);
+      }
       row.append(who, act); box.appendChild(row);
     });
     if (cached && all.length > off.length) {
@@ -3523,13 +3545,13 @@
     const yn = (v) => v === 'Yes' ? 'Yes' : 'No';
     const has = (v) => v !== '' && v !== null && v !== undefined && v !== 0;
     sec('Result');
-    add('FIRE number', rupees(f.fireNo)); add('Earliest FIRE age', f.fireAge ? 'Age ' + f.fireAge : 'After 75'); add('On track for retiring at ' + f.ret, f.ready + '%');
-    add('Monthly saving needed', f.sipReq ? rupees(f.sipReq) : 'On track'); add('Pot at retirement (at this pace)', rupees(f.proj));
+    add('FIRE number (Traditional, 4%)', rupees(f.fireNo)); if (f.fireAge) add('Hybrid FIRE age', 'Age ' + f.fireAge); else if (f.ready) add('Earliest FIRE age', 'Age ' + f.fireAge);
+    add('Traditional: monthly investment for ' + f.ret, f.sipReq ? rupees(f.sipReq) : 'Covered'); if (f.proj) add('Savings grown to retirement', rupees(f.proj));
     add('Monthly expense at retirement', f.post ? rupees(f.post) : '');
     sec('What they entered');
     add('Age', has(f.age) ? String(f.age) : 'not given (35 assumed)');
-    add('Family expenses / month', rupees(f.expense)); if (has(f.emi)) add('Stops before retirement (EMIs, fees)', rupees(f.emi)); add('Retire at', String(f.ret || 60));
-    if (f.life) add('Lifestyle after retiring', f.life); if (f.health) add('Health insurance', f.health); add('Dependants', String(f.deps || 0)); if (f.debt) add('Debts after retirement', f.debt);
+    add('Present monthly expense', rupees(f.expense)); if (has(f.emi)) add('Loans and EMIs', rupees(f.emi)); add('Retire at', String(f.ret || 60));
+    if (f.life) add('Lifestyle after retiring', f.life); if (f.health) add('Health insurance', f.health); if (has(f.deps)) add('Dependants', String(f.deps)); if (f.debt) add('Debts after retirement', f.debt);
     if (has(f.income)) add('Family income / month', rupees(f.income)); if (has(f.invest)) add('Savings so far', rupees(f.invest)); if (has(f.sip)) add('Saved every month', rupees(f.sip));
     if (f.notes) add('Remarks', f.notes);
     sec('Record'); if (f.match) add('Registration match', f.match === 'Walk-in' ? 'Not a registrant (walk-in)' : f.match + (f.regName ? ' \u2014 ' + f.regName : '')); add('Used the calculator', f.tries + (f.tries === 1 ? ' time' : ' times')); add('Last updated', f.updated ? fmtIST(f.updated) : ''); if (f.crm) add('CRM', f.crm);
@@ -3761,6 +3783,7 @@
     renderCrmCard(ev);
     renderFunnelCard(ev);
     renderCallCard(ev);
+    $('fireQrBtn').style.display = hasFire(ev) ? '' : 'none';
     renderFireCard(ev); loadFire(ev);
     renderUnmatchedCard(ev); loadUnmatched(ev);
     $('dDescription').textContent = ev.description || '';
@@ -4027,6 +4050,7 @@
     $('newConductor').value = 'Arjun K T M';
     $('newDescription').value = '';
     $('newMeetingLink').value = '';
+    $('toolFire').checked = false;
     $('meetingLinkField').classList.remove('hidden'); $('meetingLinkLabel').textContent = 'Meeting link (optional)';
     $('meetingLinkNote').style.display = 'block'; updateMeetingNote();
     $('createError').style.display = 'none';
@@ -4091,6 +4115,7 @@
     $('newConductor').value = event.conductedBy;
     $('newDescription').value = event.description || '';
     $('newMeetingLink').value = event.meetingLink || '';
+    $('toolFire').checked = hasFire(event);
     $('meetingLinkField').classList.remove('hidden');
     $('meetingLinkNote').style.display = 'none'; $('meetingLinkLabel').textContent = 'Meeting link';
     $('createError').style.display = 'none';
@@ -4165,8 +4190,8 @@
     $('createEventBtn').textContent = isEdit ? 'Saving…' : 'Scheduling…';
 
     const payload = isEdit
-      ? { action: 'updateEvent', id: editingEventId, topic, conductedBy, dateISO: dateVal.toISOString(), durationMinutes, description, meetingLink, notify: $('notifyChk').checked }
-      : { action: 'createEvent', topic, conductedBy, dateISO: dateVal.toISOString(), durationMinutes, description, meetingLink };
+      ? { action: 'updateEvent', id: editingEventId, topic, conductedBy, dateISO: dateVal.toISOString(), durationMinutes, description, meetingLink, features: toolList(), notify: $('notifyChk').checked }
+      : { action: 'createEvent', topic, conductedBy, dateISO: dateVal.toISOString(), durationMinutes, description, meetingLink, features: toolList() };
 
     try {
       const data = await apiPost(payload);
